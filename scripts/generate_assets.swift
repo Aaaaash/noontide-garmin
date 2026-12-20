@@ -242,17 +242,32 @@ func savePNG(bytes: [UInt8], size: Int, path: String, overlayCurve: Bool = false
     guard CGImageDestinationFinalize(dest) else { fatalError("Finalize PNG failed") }
 }
 
-let outDir = "/Users/baoxubing/Documents/noontide-garmin/resources/drawables"
-for p in palettes {
-    let dayBytes = renderOilCanvas(size: 454, palette: p, isNight: false, clipCircle: true)
-    savePNG(bytes: dayBytes, size: 454, path: "\(outDir)/bg_\(p.id)_day.png")
-    print("Generated bg_\(p.id)_day.png")
+let rootDir = "/Users/baoxubing/Documents/noontide-garmin"
+let sizes = [454, 416, 390, 360]
 
-    let nightBytes = renderOilCanvas(size: 454, palette: p, isNight: true, clipCircle: true)
-    savePNG(bytes: nightBytes, size: 454, path: "\(outDir)/bg_\(p.id)_night.png")
-    print("Generated bg_\(p.id)_night.png")
+for sz in sizes {
+    let dir = "\(rootDir)/resources-round-\(sz)x\(sz)/drawables"
+    for p in palettes {
+        let dayBytes = renderOilCanvas(size: sz, palette: p, isNight: false, clipCircle: true)
+        savePNG(bytes: dayBytes, size: sz, path: "\(dir)/bg_\(p.id)_day.png")
+
+        let nightBytes = renderOilCanvas(size: sz, palette: p, isNight: true, clipCircle: true)
+        savePNG(bytes: nightBytes, size: sz, path: "\(dir)/bg_\(p.id)_night.png")
+    }
+    let xml = """
+    <drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+        <bitmap id="BgVenetianDay" filename="bg_venetian_day.png" packingFormat="png" dithering="floyd_steinberg" />
+        <bitmap id="BgVenetianNight" filename="bg_venetian_night.png" packingFormat="png" dithering="floyd_steinberg" />
+        <bitmap id="BgCeladonDay" filename="bg_celadon_day.png" packingFormat="png" dithering="floyd_steinberg" />
+        <bitmap id="BgCeladonNight" filename="bg_celadon_night.png" packingFormat="png" dithering="floyd_steinberg" />
+        <bitmap id="BgBurgundyDay" filename="bg_burgundy_day.png" packingFormat="png" dithering="floyd_steinberg" />
+        <bitmap id="BgBurgundyNight" filename="bg_burgundy_night.png" packingFormat="png" dithering="floyd_steinberg" />
+    </drawables>
+    """
+    try! xml.write(toFile: "\(dir)/drawables.xml", atomically: true, encoding: .utf8)
+    print("Generated round-\(sz)x\(sz) (6 oil canvases + drawables.xml)")
 }
 
 let iconBytes = renderOilCanvas(size: 65, palette: palettes[0], isNight: false, clipCircle: true)
-savePNG(bytes: iconBytes, size: 65, path: "\(outDir)/launcher_icon.png", overlayCurve: true)
+savePNG(bytes: iconBytes, size: 65, path: "\(rootDir)/resources/drawables/launcher_icon.png", overlayCurve: true)
 print("Generated launcher_icon.png")

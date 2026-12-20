@@ -1,0 +1,8 @@
+<drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <bitmap id="BgVenetianDay" filename="bg_venetian_day.png" packingFormat="png" dithering="floyd_steinberg" />
+    <bitmap id="BgVenetianNight" filename="bg_venetian_night.png" packingFormat="png" dithering="floyd_steinberg" />
+    <bitmap id="BgCeladonDay" filename="bg_celadon_day.png" packingFormat="png" dithering="floyd_steinberg" />
+    <bitmap id="BgCeladonNight" filename="bg_celadon_night.png" packingFormat="png" dithering="floyd_steinberg" />
+    <bitmap id="BgBurgundyDay" filename="bg_burgundy_day.png" packingFormat="png" dithering="floyd_steinberg" />
+    <bitmap id="BgBurgundyNight" filename="bg_burgundy_night.png" packingFormat="png" dithering="floyd_steinberg" />
+</drawables>

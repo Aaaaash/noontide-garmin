@@ -113,6 +113,12 @@ class NoontideView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
+        var scale = dc.getHeight().toFloat() / 454.0f;
+        _fHero    = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], (108.0f * scale + 0.5f).toNumber(), Graphics.FONT_NUMBER_HOT);
+        _fAod     = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], (98.0f * scale + 0.5f).toNumber(), Graphics.FONT_NUMBER_HOT);
+        _fMetric  = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], (36.0f * scale + 0.5f).toNumber(), Graphics.FONT_MEDIUM);
+        _fCaption = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], (24.0f * scale + 0.5f).toNumber(), Graphics.FONT_TINY);
+        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], (20.0f * scale + 0.5f).toNumber(), Graphics.FONT_XTINY);
     }
 
     function onShow() as Void {
