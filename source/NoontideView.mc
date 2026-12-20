@@ -44,8 +44,8 @@ class NoontideView extends WatchUi.WatchFace {
     private const INK_DARK_MUTED = 0x525660;
     private const INK_IVORY      = 0xFAF6EE;
     private const INK_IVORY_MUTE = 0xC4BFB6;
-    private const INK_AOD        = 0x9E988E;
-    private const INK_AOD_DIM    = 0x5E5B55;
+    private const INK_AOD        = 0xC8C2B8;
+    private const INK_AOD_DIM    = 0x9A948A;
     private const GOLD_CAFF_BB   = 0xFFDF80;
     private const WARN_DAY_DOT   = 0xC86B35;
     private const NODE_VENETIAN  = 0xC97739;
@@ -366,7 +366,7 @@ class NoontideView extends WatchUi.WatchFace {
         // B. Solid Etched Noontide 24h Circadian Energy Curve (in Dual, Circadian-Only, and AOD)
         if ((_curveMode == 0 || _curveMode == 1 || isAod) && _circadianCurve.size() == 41) {
             dc.setColor(isAod ? INK_AOD_DIM : INK_IVORY, Graphics.COLOR_TRANSPARENT);
-            dc.setPenWidth(isAod ? 1 : 2);
+            dc.setPenWidth(2);
             for (var j = 0; j < 40; j++) {
                 var t1 = j.toFloat() / 40.0f;
                 var t2 = (j + 1).toFloat() / 40.0f;
@@ -415,7 +415,7 @@ class NoontideView extends WatchUi.WatchFace {
         // Crisp geometric node (hollow ring on day, solid pearl on night/AOD)
         if (isAod) {
             dc.setColor(INK_AOD, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(nowX, nowY, 3);
+            dc.fillCircle(nowX, nowY, 4);
         } else if (_isNight) {
             dc.setColor(INK_IVORY, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(nowX, nowY, 5);
