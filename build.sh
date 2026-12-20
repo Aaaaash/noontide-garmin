@@ -15,7 +15,9 @@ monkeyc \
   -o "$OUT_DIR/Noontide-fr965.prg" \
   -y "$KEY" \
   -w \
-  -l 3
+  -l 3 \
+  -r \
+  -O 2
 
 echo "Built: $OUT_DIR/Noontide-fr965.prg"
 echo "To test in Simulator: connectiq & sleep 2 && monkeydo \"$OUT_DIR/Noontide-fr965.prg\" fr965"
