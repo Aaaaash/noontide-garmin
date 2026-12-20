@@ -20,6 +20,10 @@ class NoontideWatchApp extends Application.AppBase {
         return [_view as NoontideView];
     }
 
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        return [new NoontideSettingsMenu(), new NoontideSettingsDelegate(self)];
+    }
+
     function onSettingsChanged() as Void {
         if (_view != null) {
             (_view as NoontideView).reloadSettings();

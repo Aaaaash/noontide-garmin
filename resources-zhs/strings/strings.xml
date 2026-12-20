@@ -13,6 +13,7 @@
     <string id="CurveCircadian">仅 24h 昼夜节律</string>
     <string id="CurveBodyBattery">仅佳明身体电量</string>
     <string id="SettingBedtimeIcon">显示就寝标记</string>
+    <string id="SettingWeather">显示实时天气</string>
 
     <string id="PhaseRise">MORNING RISE</string>
     <string id="PhasePeak">MORNING PEAK</string>

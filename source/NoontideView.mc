@@ -5,6 +5,7 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
+import Toybox.Weather;
 
 //! Noontide (昼汐) Watch Face for Garmin Forerunner 965 (454 x 454 AMOLED).
 //! Pairs Rothko x Turner oil-on-linen atmospheres with a dual-etched 24h circadian energy
@@ -15,6 +16,7 @@ class NoontideView extends WatchUi.WatchFace {
     private var _appearance as Number = 0;      // 0=Auto, 1=Daylight, 2=Nocturne
     private var _curveMode as Number = 0;       // 0=Dual, 1=Circadian, 2=BodyBattery
     private var _showBedtimeIcon as Boolean = true;
+    private var _showWeather as Boolean = true;
 
     // Runtime state
     private var _isSleeping as Boolean = false;
@@ -45,6 +47,7 @@ class NoontideView extends WatchUi.WatchFace {
     private const INK_AOD        = 0x9E988E;
     private const INK_AOD_DIM    = 0x5E5B55;
     private const GOLD_CAFF_BB   = 0xFFDF80;
+    private const WARN_DAY_DOT   = 0xC86B35;
     private const NODE_VENETIAN  = 0xC97739;
     private const NODE_CELADON   = 0x5A8C86;
     private const NODE_BURGUNDY  = 0x9C3050;
@@ -86,6 +89,7 @@ class NoontideView extends WatchUi.WatchFace {
         _appearance = readNumberProp("Appearance", 0);
         _curveMode = readNumberProp("CurveMode", 0);
         _showBedtimeIcon = readBoolProp("ShowBedtimeIcon", true);
+        _showWeather = readBoolProp("ShowWeather", true);
         _lastRefreshSec = -1;
         _loadedBgKey = -1;
     }
@@ -213,11 +217,33 @@ class NoontideView extends WatchUi.WatchFace {
         var upperInk = _isNight ? INK_IVORY : INK_DARK;
         var upperMuted = _isNight ? INK_IVORY_MUTE : INK_DARK_MUTED;
 
-        // 1. Top editorial header: Date (y = 34..54)
+        // 1. Top editorial header: Date + optional etched Weather micro-icon & temperature (y = 34..54)
         var dateInfo = Gregorian.info(nowMoment, Time.FORMAT_MEDIUM);
         var dateStr = (dateInfo.month.toString() + " " + dateInfo.day.toString() + " · " + dateInfo.day_of_week.toString()).toUpper();
+        var topY = (h * 0.075).toNumber();
         dc.setColor(upperMuted, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, (h * 0.075).toNumber(), _fCaption, dateStr, Graphics.TEXT_JUSTIFY_CENTER);
+        if (_showWeather && _telemetry.weatherTempC != null) {
+            var tempVal = _telemetry.weatherTempC as Number;
+            if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                tempVal = ((tempVal * 9) / 5) + 32;
+            }
+            var tempStr = tempVal.toString() + "°";
+            var sepStr = "  ·  ";
+            var dateW = dc.getTextWidthInPixels(dateStr, _fCaption);
+            var sepW = dc.getTextWidthInPixels(sepStr, _fCaption);
+            var tempW = dc.getTextWidthInPixels(tempStr, _fCaption);
+            var iconW = 18;
+            var totalW = dateW + sepW + iconW + 4 + tempW;
+            var startX = cx - (totalW / 2);
+            var textMidY = topY + (dc.getFontHeight(_fCaption) / 2);
+
+            dc.drawText(startX, topY, _fCaption, dateStr + sepStr, Graphics.TEXT_JUSTIFY_LEFT);
+            var iconCX = startX + dateW + sepW + (iconW / 2);
+            drawWeatherGlyph(dc, iconCX, textMidY, _telemetry.weatherCondition, upperMuted);
+            dc.drawText(startX + dateW + sepW + iconW + 4, topY, _fCaption, tempStr, Graphics.TEXT_JUSTIFY_LEFT);
+        } else {
+            dc.drawText(cx, topY, _fCaption, dateStr, Graphics.TEXT_JUSTIFY_CENTER);
+        }
 
         // 2. Hero Time (y = 56..148, respects 12h / 24h watch preference)
         var displayHour = clockTime.hour;
@@ -245,7 +271,7 @@ class NoontideView extends WatchUi.WatchFace {
         if (isStrained) {
             var tw = dc.getTextWidthInPixels(phaseStr, _fCaption);
             var ph = dc.getFontHeight(_fCaption);
-            dc.setColor(GOLD_CAFF_BB, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(_isNight ? GOLD_CAFF_BB : WARN_DAY_DOT, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(cx - (tw / 2) - 10, phaseY + (ph / 2), 3);
         }
 
@@ -468,6 +494,57 @@ class NoontideView extends WatchUi.WatchFace {
         var bbTxt = _telemetry.bodyBattery != null ? ("BB " + (_telemetry.bodyBattery as Number).toString()) : "NOONTIDE";
         dc.setColor(INK_AOD_DIM, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx + sx, (h * 0.74).toNumber() + sy, _fCaption, bbTxt, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Draws a minimal etched vector weather glyph (sun, moon, cloud, rain, snow) matching the gallery line weight.
+    private function drawWeatherGlyph(dc as Dc, cx as Number, cy as Number, cond as Number?, color as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+
+        // Classify Garmin Weather.Condition enum into 4 clean minimalist glyphs
+        var isRain = false;
+        var isSnow = false;
+        var isCloudy = false;
+        if (cond != null) {
+            var c = cond as Number;
+            if (c == Weather.CONDITION_RAIN || c == Weather.CONDITION_LIGHT_RAIN || c == Weather.CONDITION_HEAVY_RAIN
+                || c == Weather.CONDITION_SHOWERS || c == Weather.CONDITION_LIGHT_SHOWERS || c == Weather.CONDITION_HEAVY_SHOWERS
+                || c == Weather.CONDITION_SCATTERED_SHOWERS || c == Weather.CONDITION_THUNDERSTORMS || c == Weather.CONDITION_SCATTERED_THUNDERSTORMS
+                || c == Weather.CONDITION_DRIZZLE || c == Weather.CONDITION_CHANCE_OF_SHOWERS || c == Weather.CONDITION_CHANCE_OF_THUNDERSTORMS) {
+                isRain = true;
+            } else if (c == Weather.CONDITION_SNOW || c == Weather.CONDITION_LIGHT_SNOW || c == Weather.CONDITION_HEAVY_SNOW
+                || c == Weather.CONDITION_RAIN_SNOW || c == Weather.CONDITION_LIGHT_RAIN_SNOW || c == Weather.CONDITION_HEAVY_RAIN_SNOW
+                || c == Weather.CONDITION_SLEET || c == Weather.CONDITION_ICE || c == Weather.CONDITION_HAIL || c == Weather.CONDITION_FLURRIES) {
+                isSnow = true;
+            } else if (c != Weather.CONDITION_CLEAR && c != Weather.CONDITION_FAIR && c != Weather.CONDITION_PARTLY_CLEAR) {
+                isCloudy = true;
+            }
+        }
+
+        if (isRain || isSnow || isCloudy) {
+            // Minimal etched cloud silhouette
+            dc.drawCircle(cx - 2, cy - 1, 3);
+            dc.drawCircle(cx + 2, cy, 2);
+            dc.drawLine(cx - 5, cy + 2, cx + 5, cy + 2);
+            if (isRain) {
+                dc.drawLine(cx - 3, cy + 4, cx - 4, cy + 7);
+                dc.drawLine(cx + 1, cy + 4, cx, cy + 7);
+            } else if (isSnow) {
+                dc.fillCircle(cx - 2, cy + 5, 1);
+                dc.fillCircle(cx + 2, cy + 5, 1);
+            }
+        } else if (_isNight) {
+            // Clear night crescent
+            dc.setPenWidth(2);
+            dc.drawArc(cx, cy, 4, Graphics.ARC_COUNTER_CLOCKWISE, 105, 325);
+        } else {
+            // Clear day sun: delicate circle + 4 cardinal micro-rays
+            dc.drawCircle(cx, cy, 3);
+            dc.drawLine(cx, cy - 6, cx, cy - 5);
+            dc.drawLine(cx, cy + 5, cx, cy + 6);
+            dc.drawLine(cx - 6, cy, cx - 5, cy);
+            dc.drawLine(cx + 5, cy, cx + 6, cy);
+        }
     }
 
     private function normalizeEnergy(e as Float) as Float {

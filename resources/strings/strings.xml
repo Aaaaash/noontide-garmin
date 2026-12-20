@@ -13,6 +13,7 @@
     <string id="CurveCircadian">24h Circadian Only</string>
     <string id="CurveBodyBattery">Body Battery Only</string>
     <string id="SettingBedtimeIcon">Show Bedtime Marker</string>
+    <string id="SettingWeather">Show Weather</string>
 
     <string id="PhaseRise">MORNING RISE</string>
     <string id="PhasePeak">MORNING PEAK</string>

@@ -6,6 +6,7 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.UserProfile;
+import Toybox.Weather;
 
 //! Lightweight, memory-safe snapshot of Garmin Forerunner 965 live telemetry & history.
 class GarminTelemetrySnapshot {
@@ -16,6 +17,8 @@ class GarminTelemetrySnapshot {
     public var heartRate as Number? = null;
     public var steps as Number = 0;
     public var watchBattery as Number = 100;
+    public var weatherTempC as Number? = null;
+    public var weatherCondition as Number? = null;
     //! Downsampled Body Battery history points as pairs [hourFloat (6..26), bbValue (0..100)]
     public var bbHours as Array<Float> = new Array<Float>[0];
     public var bbValues as Array<Float> = new Array<Float>[0];
@@ -152,6 +155,22 @@ module GarminTelemetry {
 
                 snap.bbHours = rawHours;
                 snap.bbValues = rawVals;
+            } catch (ex) {
+            }
+        }
+
+        // 7. Live Weather temperature (Celsius) & condition code from Toybox.Weather
+        if (Toybox has :Weather) {
+            try {
+                var wCond = Weather.getCurrentConditions();
+                if (wCond != null) {
+                    if (wCond.temperature != null) {
+                        snap.weatherTempC = (wCond.temperature as Numeric).toNumber();
+                    }
+                    if (wCond.condition != null) {
+                        snap.weatherCondition = wCond.condition as Number;
+                    }
+                }
             } catch (ex) {
             }
         }

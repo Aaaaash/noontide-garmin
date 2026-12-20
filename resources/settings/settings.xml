@@ -4,6 +4,7 @@
         <property id="Appearance" type="number">0</property>
         <property id="CurveMode" type="number">0</property>
         <property id="ShowBedtimeIcon" type="boolean">true</property>
+        <property id="ShowWeather" type="boolean">true</property>
     </properties>
 
     <settings>
@@ -32,6 +33,10 @@
         </setting>
 
         <setting propertyKey="@Properties.ShowBedtimeIcon" title="@Strings.SettingBedtimeIcon">
+            <settingConfig type="boolean" />
+        </setting>
+
+        <setting propertyKey="@Properties.ShowWeather" title="@Strings.SettingWeather">
             <settingConfig type="boolean" />
         </setting>
     </settings>
