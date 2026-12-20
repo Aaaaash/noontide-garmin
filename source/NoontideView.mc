@@ -55,11 +55,11 @@ class NoontideView extends WatchUi.WatchFace {
     function initialize() {
         WatchFace.initialize();
         _telemetry = new GarminTelemetrySnapshot();
-        _fHero    = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 96, Graphics.FONT_NUMBER_HOT);
-        _fAod     = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 86, Graphics.FONT_NUMBER_MEDIUM);
-        _fMetric  = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 30, Graphics.FONT_SMALL);
-        _fCaption = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 20, Graphics.FONT_XTINY);
-        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 17, Graphics.FONT_XTINY);
+        _fHero    = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 108, Graphics.FONT_NUMBER_HOT);
+        _fAod     = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 98, Graphics.FONT_NUMBER_HOT);
+        _fMetric  = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 36, Graphics.FONT_MEDIUM);
+        _fCaption = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 24, Graphics.FONT_TINY);
+        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 20, Graphics.FONT_XTINY);
         _phaseLabels = [
             WatchUi.loadResource(Rez.Strings.PhaseRise) as String,
             WatchUi.loadResource(Rez.Strings.PhasePeak) as String,
@@ -217,10 +217,10 @@ class NoontideView extends WatchUi.WatchFace {
         var upperInk = _isNight ? INK_IVORY : INK_DARK;
         var upperMuted = _isNight ? INK_IVORY_MUTE : INK_DARK_MUTED;
 
-        // 1. Top editorial header: Date + optional etched Weather micro-icon & temperature (y = 34..54)
+        // 1. Top editorial header: Date + optional etched Weather micro-icon & temperature (y = 26..50)
         var dateInfo = Gregorian.info(nowMoment, Time.FORMAT_MEDIUM);
         var dateStr = (dateInfo.month.toString() + " " + dateInfo.day.toString() + " · " + dateInfo.day_of_week.toString()).toUpper();
-        var topY = (h * 0.075).toNumber();
+        var topY = (h * 0.058).toNumber();
         dc.setColor(upperMuted, Graphics.COLOR_TRANSPARENT);
         if (_showWeather && _telemetry.weatherTempC != null) {
             var tempVal = _telemetry.weatherTempC as Number;
@@ -228,11 +228,11 @@ class NoontideView extends WatchUi.WatchFace {
                 tempVal = ((tempVal * 9) / 5) + 32;
             }
             var tempStr = tempVal.toString() + "°";
-            var sepStr = "  ·  ";
+            var sepStr = " · ";
             var dateW = dc.getTextWidthInPixels(dateStr, _fCaption);
             var sepW = dc.getTextWidthInPixels(sepStr, _fCaption);
             var tempW = dc.getTextWidthInPixels(tempStr, _fCaption);
-            var iconW = 18;
+            var iconW = 20;
             var totalW = dateW + sepW + iconW + 4 + tempW;
             var startX = cx - (totalW / 2);
             var textMidY = topY + (dc.getFontHeight(_fCaption) / 2);
@@ -245,24 +245,24 @@ class NoontideView extends WatchUi.WatchFace {
             dc.drawText(cx, topY, _fCaption, dateStr, Graphics.TEXT_JUSTIFY_CENTER);
         }
 
-        // 2. Hero Time (y = 56..148, respects 12h / 24h watch preference)
+        // 2. Hero Time (y = 48..156, respects 12h / 24h watch preference)
         var displayHour = clockTime.hour;
         if (!System.getDeviceSettings().is24Hour) {
             displayHour = displayHour % 12;
             if (displayHour == 0) { displayHour = 12; }
         }
         var timeStr = displayHour.format("%02d") + ":" + clockTime.min.format("%02d");
-        var timeY = (h * 0.122).toNumber();
+        var timeY = (h * 0.106).toNumber();
         dc.setColor(upperInk, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, timeY, _fHero, timeStr, Graphics.TEXT_JUSTIFY_CENTER);
 
-        // 3. Circadian Phase + Current Energy % readout (cleanly below hero time)
+        // 3. Circadian Phase + Current Energy % readout (y = 156..180)
         var rawHour = clockTime.hour.toDouble() + (clockTime.min.toDouble() / 60.0d);
         var timelineHour = (rawHour < 2.0d) ? (rawHour + 24.0d) : rawHour;
         var currentEnergyPct = (sampleCurveAtHour(timelineHour) * 100.0f + 0.5f).toNumber();
         var phaseIdx = NoontideCircadianEngine.phaseCode(timelineHour, _telemetry.wakeHour, _telemetry.sleepHour);
         var phaseStr = _phaseLabels[phaseIdx] + " · " + currentEnergyPct.toString() + "%";
-        var phaseY = (h * 0.340).toNumber();
+        var phaseY = (h * 0.344).toNumber();
 
         var isStrained = (_telemetry.bodyBattery != null && (_telemetry.bodyBattery as Number) < 45)
             || (_telemetry.stress != null && (_telemetry.stress as Number) > 65);
@@ -272,17 +272,17 @@ class NoontideView extends WatchUi.WatchFace {
             var tw = dc.getTextWidthInPixels(phaseStr, _fCaption);
             var ph = dc.getFontHeight(_fCaption);
             dc.setColor(_isNight ? GOLD_CAFF_BB : WARN_DAY_DOT, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(cx - (tw / 2) - 10, phaseY + (ph / 2), 3);
+            dc.fillCircle(cx - (tw / 2) - 10, phaseY + (ph / 2), 4);
         }
 
-        // 4. Center Dual-Curve Etched Instrument (y = 192..298)
-        var plotLeft = (w * 0.130).toNumber();
-        var plotRight = (w * 0.870).toNumber();
-        var plotTop = (h * 0.425).toNumber();
-        var plotBottom = (h * 0.656).toNumber();
+        // 4. Center Dual-Curve Etched Instrument (y = 192..288)
+        var plotLeft = (w * 0.125).toNumber();
+        var plotRight = (w * 0.875).toNumber();
+        var plotTop = (h * 0.424).toNumber();
+        var plotBottom = (h * 0.635).toNumber();
         drawDualEtchedCurve(dc, plotLeft, plotRight, plotTop, plotBottom, timelineHour, false);
 
-        // Minimal 24h time ruler directly beneath plot (y = 304..322)
+        // Minimal 24h time ruler directly beneath plot (y = 294..314)
         var rulerY = plotBottom + 6;
         var rulerHours = [6, 10, 14, 18, 22, 26];
         var rulerLabels = ["06", "10", "14", "18", "22", "02"];
@@ -292,9 +292,9 @@ class NoontideView extends WatchUi.WatchFace {
             dc.drawText(rx, rulerY, _fMicro, rulerLabels[i], Graphics.TEXT_JUSTIFY_CENTER);
         }
 
-        // 5. Lower Deep-Oil Telemetry Trio: BB | HR | STR (y = 336..386)
-        var metricsY = (h * 0.742).toNumber();
-        var colOffset = (w * 0.215).toNumber();
+        // 5. Lower Deep-Oil Telemetry Trio: BB | HR | STR (y = 324..380)
+        var metricsY = (h * 0.714).toNumber();
+        var colOffset = (w * 0.225).toNumber();
         drawMetricColumn(dc, cx - colOffset, metricsY, "BB", _telemetry.bodyBattery != null ? (_telemetry.bodyBattery as Number).toString() : "--", GOLD_CAFF_BB);
         drawMetricColumn(dc, cx,             metricsY, "HR", _telemetry.heartRate != null ? (_telemetry.heartRate as Number).toString() : "--", INK_IVORY);
         drawMetricColumn(dc, cx + colOffset, metricsY, "STR", _telemetry.stress != null ? (_telemetry.stress as Number).toString() : "--", INK_IVORY);
@@ -302,20 +302,20 @@ class NoontideView extends WatchUi.WatchFace {
         // Subtle vertical hairlines between the 3 columns
         dc.setPenWidth(1);
         dc.setColor(INK_IVORY_MUTE, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx - (colOffset / 2) - 4, metricsY + 6, cx - (colOffset / 2) - 4, metricsY + 42);
-        dc.drawLine(cx + (colOffset / 2) + 4, metricsY + 6, cx + (colOffset / 2) + 4, metricsY + 42);
+        dc.drawLine(cx - (colOffset / 2) - 4, metricsY + 6, cx - (colOffset / 2) - 4, metricsY + 50);
+        dc.drawLine(cx + (colOffset / 2) + 4, metricsY + 6, cx + (colOffset / 2) + 4, metricsY + 50);
 
-        // 6. Quiet bottom arc micro-readout: Steps · Watch Battery (y = 398..415)
-        var footStr = formatSteps(_telemetry.steps) + "  ·  " + _telemetry.watchBattery.toString() + "%";
+        // 6. Quiet bottom arc micro-readout: Steps · Watch Battery (y = 392..412)
+        var footStr = formatSteps(_telemetry.steps) + " · " + _telemetry.watchBattery.toString() + "%";
         dc.setColor(INK_IVORY_MUTE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, (h * 0.878).toNumber(), _fMicro, footStr, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, (h * 0.864).toNumber(), _fMicro, footStr, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawMetricColumn(dc as Dc, x as Number, y as Number, label as String, val as String, valColor as Number) as Void {
         dc.setColor(INK_IVORY_MUTE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, _fMicro, label, Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(valColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 19, _fMetric, val, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(x, y + 21, _fMetric, val, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawDualEtchedCurve(
