@@ -160,14 +160,15 @@ module NoontideCircadianEngine {
 
         // 2. Offline NOAA approximation from timezone meridian & calendar day of year
         var info = Gregorian.info(nowMoment, Time.FORMAT_SHORT);
-        var dayOfYear = ((info.month - 1) * 30.44d + info.day.toDouble());
+        var monthNum = (info.month instanceof Number) ? (info.month as Number) : 6;
+        var dayOfYear = ((monthNum - 1).toDouble() * 30.44d + info.day.toDouble());
         var gamma = (2.0d * Math.PI / 365.0d) * (dayOfYear - 1.0d);
         var decl = 0.006918d - 0.399912d * Math.cos(gamma) + 0.070257d * Math.sin(gamma)
             - 0.006758d * Math.cos(2.0d * gamma) + 0.000907d * Math.sin(2.0d * gamma);
         var latRad = 34.0d * Math.PI / 180.0d;
-        var cosRise = (Math.cos(90.833d * Math.PI / 180.0d) / (Math.cos(latRad) * Math.cos(decl)))
+        var cosRiseRaw = (Math.cos(90.833d * Math.PI / 180.0d) / (Math.cos(latRad) * Math.cos(decl)))
             - Math.tan(latRad) * Math.tan(decl);
-        cosRise = clampD(cosRise, -0.98d, 0.98d);
+        var cosRise = clampD(cosRiseRaw.toDouble(), -0.98d, 0.98d);
         var haDeg = Math.acos(cosRise) * 180.0d / Math.PI;
         var srEst = clampD(12.0d - (haDeg / 15.0d), 4.5d, 8.5d);
         var nfEst = clampD(12.0d + (haDeg / 15.0d) + 0.45d, 16.75d, 21.5d);

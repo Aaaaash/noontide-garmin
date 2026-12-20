@@ -17,7 +17,7 @@ class NoontideWatchApp extends Application.AppBase {
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
         _view = new NoontideView();
-        return [_view as WatchUi.View];
+        return [_view as NoontideView];
     }
 
     function onSettingsChanged() as Void {
