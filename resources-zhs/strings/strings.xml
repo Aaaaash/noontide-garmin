@@ -1,0 +1,23 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">昼汐</string>
+    <string id="SettingPalette">画作主题</string>
+    <string id="PaletteVenetian">威尼斯赭</string>
+    <string id="PaletteCeladon">莫奈青瓷</string>
+    <string id="PaletteBurgundy">罗斯科酒红</string>
+    <string id="SettingAppearance">昼夜外观</string>
+    <string id="AppearanceAuto">跟随日出日落</string>
+    <string id="AppearanceDay">日间画布</string>
+    <string id="AppearanceNight">入夜画布</string>
+    <string id="SettingCurveMode">精力曲线</string>
+    <string id="CurveDual">双线融合（节律 + 身体电量）</string>
+    <string id="CurveCircadian">仅 24h 昼夜节律</string>
+    <string id="CurveBodyBattery">仅佳明身体电量</string>
+    <string id="SettingBedtimeIcon">显示就寝标记</string>
+
+    <string id="PhaseRise">MORNING RISE</string>
+    <string id="PhasePeak">MORNING PEAK</string>
+    <string id="PhaseDip">AFTERNOON DIP</string>
+    <string id="PhaseEvening">EVENING LIFT</string>
+    <string id="PhaseWindDown">WIND DOWN</string>
+    <string id="PhaseBedtime">BEDTIME</string>
+</strings>

@@ -1,0 +1,6 @@
+.DS_Store
+bin/
+*.prg
+*.iq
+*.prg.debug.xml
+mir/

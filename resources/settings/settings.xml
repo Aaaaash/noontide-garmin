@@ -1,0 +1,38 @@
+<resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <properties>
+        <property id="Palette" type="number">0</property>
+        <property id="Appearance" type="number">0</property>
+        <property id="CurveMode" type="number">0</property>
+        <property id="ShowBedtimeIcon" type="boolean">true</property>
+    </properties>
+
+    <settings>
+        <setting propertyKey="@Properties.Palette" title="@Strings.SettingPalette">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.PaletteVenetian</listEntry>
+                <listEntry value="1">@Strings.PaletteCeladon</listEntry>
+                <listEntry value="2">@Strings.PaletteBurgundy</listEntry>
+            </settingConfig>
+        </setting>
+
+        <setting propertyKey="@Properties.Appearance" title="@Strings.SettingAppearance">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.AppearanceAuto</listEntry>
+                <listEntry value="1">@Strings.AppearanceDay</listEntry>
+                <listEntry value="2">@Strings.AppearanceNight</listEntry>
+            </settingConfig>
+        </setting>
+
+        <setting propertyKey="@Properties.CurveMode" title="@Strings.SettingCurveMode">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.CurveDual</listEntry>
+                <listEntry value="1">@Strings.CurveCircadian</listEntry>
+                <listEntry value="2">@Strings.CurveBodyBattery</listEntry>
+            </settingConfig>
+        </setting>
+
+        <setting propertyKey="@Properties.ShowBedtimeIcon" title="@Strings.SettingBedtimeIcon">
+            <settingConfig type="boolean" />
+        </setting>
+    </settings>
+</resources>
