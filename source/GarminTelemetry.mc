@@ -16,6 +16,8 @@ class GarminTelemetrySnapshot {
     public var stress as Number? = null;
     public var heartRate as Number? = null;
     public var steps as Number = 0;
+    public var calories as Number? = null;
+    public var distanceCm as Number = 0;
     public var watchBattery as Number = 100;
     public var weatherTempC as Number? = null;
     public var weatherCondition as Number? = null;
@@ -58,11 +60,17 @@ module GarminTelemetry {
             }
         }
 
-        // 3. Steps & live stress from ActivityMonitor
+        // 3. Steps, calories, distance & live stress from ActivityMonitor
         var amInfo = ActivityMonitor.getInfo();
         if (amInfo != null) {
             if (amInfo.steps != null) {
                 snap.steps = amInfo.steps as Number;
+            }
+            if ((amInfo has :calories) && amInfo.calories != null) {
+                snap.calories = amInfo.calories as Number;
+            }
+            if ((amInfo has :distance) && amInfo.distance != null) {
+                snap.distanceCm = amInfo.distance as Number;
             }
             if ((amInfo has :stressScore) && amInfo.stressScore != null) {
                 var sc = amInfo.stressScore as Number;

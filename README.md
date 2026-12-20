@@ -1,6 +1,6 @@
 # Noontide (昼汐) — Garmin AMOLED Watch Face
 
-Gallery-grade **Rothko × Turner** oil-on-linen watch face for **Garmin round AMOLED watches** (`454×454`, `416×416`, `390×390`, `360×360`), fusing Noontide's 24-hour Borbély Two-Process circadian energy curve with real-time Garmin Body Battery, Stress, Heart Rate, and Weather.
+Gallery-grade **Rothko × Turner** oil-on-linen watch face for **Garmin round AMOLED watches** (`454×454`, `416×416`, `390×390`, `360×360`), fusing Noontide's 24-hour Borbély Two-Process circadian energy curve with real-time Garmin Body Battery, Heart Rate, Stress, Calories, Steps, Distance, and Weather.
 
 <p align="center">
   <img src="docs/preview-themes.png" alt="Noontide Garmin Watch Face Palettes, Nocturne and AOD Preview" width="760" />

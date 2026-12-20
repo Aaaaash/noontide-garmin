@@ -57,9 +57,9 @@ class NoontideView extends WatchUi.WatchFace {
         _telemetry = new GarminTelemetrySnapshot();
         _fHero    = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 108, Graphics.FONT_NUMBER_HOT);
         _fAod     = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 98, Graphics.FONT_NUMBER_HOT);
-        _fMetric  = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], 36, Graphics.FONT_MEDIUM);
+        _fMetric  = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 32, Graphics.FONT_MEDIUM);
         _fCaption = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 24, Graphics.FONT_TINY);
-        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 20, Graphics.FONT_XTINY);
+        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], 19, Graphics.FONT_XTINY);
         _phaseLabels = [
             WatchUi.loadResource(Rez.Strings.PhaseRise) as String,
             WatchUi.loadResource(Rez.Strings.PhasePeak) as String,
@@ -116,9 +116,9 @@ class NoontideView extends WatchUi.WatchFace {
         var scale = dc.getHeight().toFloat() / 454.0f;
         _fHero    = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], (108.0f * scale + 0.5f).toNumber(), Graphics.FONT_NUMBER_HOT);
         _fAod     = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], (98.0f * scale + 0.5f).toNumber(), Graphics.FONT_NUMBER_HOT);
-        _fMetric  = loadScalableFont(["RobotoRegular", "RobotoCondensedRegular"], (36.0f * scale + 0.5f).toNumber(), Graphics.FONT_MEDIUM);
+        _fMetric  = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], (32.0f * scale + 0.5f).toNumber(), Graphics.FONT_MEDIUM);
         _fCaption = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], (24.0f * scale + 0.5f).toNumber(), Graphics.FONT_TINY);
-        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], (20.0f * scale + 0.5f).toNumber(), Graphics.FONT_XTINY);
+        _fMicro   = loadScalableFont(["RobotoCondensedRegular", "RobotoRegular"], (19.0f * scale + 0.5f).toNumber(), Graphics.FONT_XTINY);
     }
 
     function onShow() as Void {
@@ -298,30 +298,36 @@ class NoontideView extends WatchUi.WatchFace {
             dc.drawText(rx, rulerY, _fMicro, rulerLabels[i], Graphics.TEXT_JUSTIFY_CENTER);
         }
 
-        // 5. Lower Deep-Oil Telemetry Trio: BB | HR | STR (y = 324..380)
+        // 5. Lower Deep-Oil Telemetry Quartet: BB | HR | STR | CAL (y = 324..377)
         var metricsY = (h * 0.714).toNumber();
-        var colOffset = (w * 0.225).toNumber();
-        drawMetricColumn(dc, cx - colOffset, metricsY, "BB", _telemetry.bodyBattery != null ? (_telemetry.bodyBattery as Number).toString() : "--", GOLD_CAFF_BB);
-        drawMetricColumn(dc, cx,             metricsY, "HR", _telemetry.heartRate != null ? (_telemetry.heartRate as Number).toString() : "--", INK_IVORY);
-        drawMetricColumn(dc, cx + colOffset, metricsY, "STR", _telemetry.stress != null ? (_telemetry.stress as Number).toString() : "--", INK_IVORY);
+        var valOffset = (h * 0.048).toNumber();
+        var colStep = (w * 0.176).toNumber();
+        var halfStep = colStep / 2;
+        drawMetricColumn(dc, cx - colStep - halfStep, metricsY, valOffset, "BB",  _telemetry.bodyBattery != null ? (_telemetry.bodyBattery as Number).toString() : "--", GOLD_CAFF_BB);
+        drawMetricColumn(dc, cx - halfStep,           metricsY, valOffset, "HR",  _telemetry.heartRate != null ? (_telemetry.heartRate as Number).toString() : "--", INK_IVORY);
+        drawMetricColumn(dc, cx + halfStep,           metricsY, valOffset, "STR", _telemetry.stress != null ? (_telemetry.stress as Number).toString() : "--", INK_IVORY);
+        drawMetricColumn(dc, cx + colStep + halfStep, metricsY, valOffset, "CAL", _telemetry.calories != null ? (_telemetry.calories as Number).toString() : "--", INK_IVORY);
 
-        // Subtle vertical hairlines between the 3 columns
+        // Subtle vertical hairlines between the 4 columns
+        var lineTop = metricsY + (h * 0.013).toNumber();
+        var lineBot = metricsY + (h * 0.110).toNumber();
         dc.setPenWidth(1);
         dc.setColor(INK_IVORY_MUTE, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx - (colOffset / 2) - 4, metricsY + 6, cx - (colOffset / 2) - 4, metricsY + 50);
-        dc.drawLine(cx + (colOffset / 2) + 4, metricsY + 6, cx + (colOffset / 2) + 4, metricsY + 50);
+        dc.drawLine(cx - colStep, lineTop, cx - colStep, lineBot);
+        dc.drawLine(cx,           lineTop, cx,           lineBot);
+        dc.drawLine(cx + colStep, lineTop, cx + colStep, lineBot);
 
-        // 6. Quiet bottom arc micro-readout: Steps · Watch Battery (y = 392..412)
-        var footStr = formatSteps(_telemetry.steps) + " · " + _telemetry.watchBattery.toString() + "%";
+        // 6. Quiet bottom arc micro-readout: Steps · Distance · Watch Battery (y = 389..409)
+        var footStr = formatSteps(_telemetry.steps) + " · " + formatDistance(_telemetry.distanceCm) + " · " + _telemetry.watchBattery.toString() + "%";
         dc.setColor(INK_IVORY_MUTE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, (h * 0.864).toNumber(), _fMicro, footStr, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, (h * 0.858).toNumber(), _fMicro, footStr, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    private function drawMetricColumn(dc as Dc, x as Number, y as Number, label as String, val as String, valColor as Number) as Void {
+    private function drawMetricColumn(dc as Dc, x as Number, y as Number, valOffset as Number, label as String, val as String, valColor as Number) as Void {
         dc.setColor(INK_IVORY_MUTE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, _fMicro, label, Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(valColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 21, _fMetric, val, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(x, y + valOffset, _fMetric, val, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawDualEtchedCurve(
@@ -576,8 +582,15 @@ class NoontideView extends WatchUi.WatchFace {
         if (steps >= 1000) {
             var k = steps / 1000;
             var rem = steps % 1000;
-            return k.toString() + "," + rem.format("%03d") + " STEPS";
+            return k.toString() + "," + rem.format("%03d") + " STP";
         }
-        return steps.toString() + " STEPS";
+        return steps.toString() + " STP";
+    }
+
+    private function formatDistance(distCm as Number) as String {
+        var useStatute = (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE);
+        var val = useStatute ? (distCm.toFloat() / 160934.4f) : (distCm.toFloat() / 100000.0f);
+        var unit = useStatute ? " MI" : " KM";
+        return val.format("%.1f") + unit;
     }
 }
